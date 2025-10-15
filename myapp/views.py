@@ -29,10 +29,10 @@ def register(request):
 def login(request):
     if request.method == "POST":
         username = request.POST.get('username')
-        password = request.POST.get('password')
+
 
         try:
-            user = User.objects.get(username=username, password=password)
+            user = User.objects.get(username=username)
             request.session['user'] = username
             return redirect('home')
         except User.DoesNotExist:
@@ -126,14 +126,15 @@ def profile(request, id):
         return redirect('login')
 
     try:
-        current_user = User.objects.get(username=username)
+        current_user = User.objects.filter(username=username)
     except User.DoesNotExist:
         return redirect('login')
 
 
     profile_user = get_object_or_404(User, id=id)
+    blog=Blog.objects.filter(id=id)
 
-    return render(request, "profile.html", {'user': current_user, 'profile_user': profile_user })
+    return render(request, "profile.html", {'user': current_user, 'profile_user': profile_user ,'blog':blog})
 
 
 def like(request, id):

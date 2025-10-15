@@ -13,13 +13,13 @@ urlpatterns = [
     path('createblog/', views.createblog, name='createblog'),
     path('profile/<int:id>/', views.profile, name='profile'),
     
-    # Blog details
+
     path('blogdetails/<int:id>/', views.blogdetails, name='blogdetails'),
     
-    # Like functionality
+
     path('like/<int:id>/', views.like, name='like'),
     
-    # Comment functionality
+
     path('comment/<int:id>/', views.comment, name='comment'),
     path('add_comment/<int:id>/', views.add_comment, name='add_comment'),
     path('delete_comment/<int:id>/', views.delete_comment, name='delete_comment'),
