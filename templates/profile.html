@@ -319,6 +319,23 @@
         .tab:hover {
             color: #667eea;
         }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .detail-item a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .detail-item a:hover {
+            text-decoration: underline;
+        }
     </style>
 </head>
 <body>
@@ -357,85 +374,166 @@
                 </div>
             </div>
 
-            {% for x in user %}
             <div class="profile-details">
                 <div class="detail-item">
                     <span class="detail-icon">📧</span>
-                    <span>{{x.email}}</span>
+                    <span>athul@example.com</span>
                 </div>
                 <div class="detail-item">
                     <span class="detail-icon">📍</span>
-                    <span>{{x.place}}, Kerala, IN</span>
+                    <span>Kanayannur, Kerala, IN</span>
                 </div>
                 <div class="detail-item">
                     <span class="detail-icon">📅</span>
-                    <span>Joined {{x.created_date}}</span>
+                    <span>Joined October 2025</span>
                 </div>
                 <div class="detail-item">
                     <span class="detail-icon">🌐</span>
-                <a href="{% url 'blogdetails' x.id %}"> <span>{{x.username}} blog</span></a>
+                    <span>athul.blog</span>
                 </div>
             </div>
         </div>
-        {% endfor %}
 
         <div class="tabs">
-            <button class="tab active">My Posts</button>
-            <button class="tab">Liked Posts</button>
-            <button class="tab">Drafts</button>
+            <button class="tab active" data-tab="my-posts">My Posts</button>
+            <button class="tab" data-tab="liked-posts">Liked Posts</button>
+            <button class="tab" data-tab="drafts">Drafts</button>
         </div>
 
-        <div class="section-title">My Posts</div>
-        <div class="posts-grid">
-            <div class="post-card">
-                <div class="post-header">
-                    <div class="avatar-small">A</div>
-                    <div class="post-meta">
-                        <div class="post-author">Athul</div>
-                        <div class="post-date">05 Oct 2025</div>
+        <!-- My Posts Section -->
+        <div class="tab-content active" id="my-posts">
+            <div class="section-title">My Posts</div>
+            {% if my_blogs %}
+                <div class="posts-grid">
+                    {% for blog in my_blogs %}
+                    <div class="post-card">
+                        <div class="post-header">
+                            <div class="avatar-small">{{ blog.author.username.0|upper }}</div>
+                            <div class="post-meta">
+                                <div class="post-author">{{ blog.author.username }}</div>
+                                <div class="post-date">{{ blog.created_at|date:"d M Y" }}</div>
+                            </div>
+                        </div>
+                        <div class="post-title">{{ blog.title }}</div>
+                        <div class="post-excerpt">
+                            {{ blog.content|truncatewords:30 }}
+                        </div>
+                        <div class="post-actions">
+                            <form method="POST" action="{% url 'like' blog.id %}" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="action-btn {% if current_user in blog.likes.all %}liked{% endif %}">
+                                    <span>❤️</span>
+                                    <span>{{ blog.likes.count }}</span>
+                                </button>
+                            </form>
+                            <button class="action-btn">
+                                <span>💬</span>
+                                <span>{{ blog.comment_set.count }}</span>
+                            </button>
+                        </div>
+                        <a href="{% url 'blogdetails' blog.id %}" class="read-more">Read More →</a>
                     </div>
+                    {% endfor %}
                 </div>
-                {% for x in blog %}
-                <div class="post-title">{{x.titile}}</div>
-                <div class="post-excerpt">
-                   {{x.content}}
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-state-icon">📝</div>
+                    <p>No posts yet. Start writing your first blog!</p>
                 </div>
-                <div class="post-actions">
-                    <button class="action-btn liked">
-                        <span>❤️</span>
-                        <span>1</span>
-                    </button>
-                    <button class="action-btn">
-                        <span>💬</span>
-                        <span>0</span>
-                    </button>
+            {% endif %}
+        </div>
+
+        <!-- Liked Posts Section -->
+        <div class="tab-content" id="liked-posts">
+            <div class="section-title">Liked Posts</div>
+            {% if liked_blogs %}
+                <div class="posts-grid">
+                    {% for blog in liked_blogs %}
+                    <div class="post-card">
+                        <div class="post-header">
+                            <div class="avatar-small">{{ blog.author.username.0|upper }}</div>
+                            <div class="post-meta">
+                                <div class="post-author">{{ blog.author.username }}</div>
+                                <div class="post-date">{{ blog.created_at|date:"d M Y" }}</div>
+                            </div>
+                        </div>
+                        <div class="post-title">{{ blog.title }}</div>
+                        <div class="post-excerpt">
+                            {{ blog.content|truncatewords:30 }}
+                        </div>
+                        <div class="post-actions">
+                            <form method="POST" action="{% url 'like' blog.id %}" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="action-btn liked">
+                                    <span>❤️</span>
+                                    <span>{{ blog.likes.count }}</span>
+                                </button>
+                            </form>
+                            <button class="action-btn">
+                                <span>💬</span>
+                                <span>{{ blog.comment_set.count }}</span>
+                            </button>
+                        </div>
+                        <a href="{% url 'blogdetails' blog.id %}" class="read-more">Read More →</a>
+                    </div>
+                    {% endfor %}
                 </div>
-                <a href="{% url 'blogdetails' x.id %}" class="read-more">Read More →</a>
-            </div>
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-state-icon">💔</div>
+                    <p>No liked posts yet. Explore and like some posts!</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Drafts Section -->
+        <div class="tab-content" id="drafts">
+            <div class="section-title">Drafts</div>
+            {% if draft_blogs %}
+                <div class="posts-grid">
+                    {% for blog in draft_blogs %}
+                    <div class="post-card">
+                        <div class="post-header">
+                            <div class="avatar-small">{{ blog.author.username.0|upper }}</div>
+                            <div class="post-meta">
+                                <div class="post-author">{{ blog.author.username }}</div>
+                                <div class="post-date">{{ blog.created_at|date:"d M Y" }}</div>
+                            </div>
+                        </div>
+                        <div class="post-title">{{ blog.title }}</div>
+                        <div class="post-excerpt">
+                            {{ blog.content|truncatewords:30 }}
+                        </div>
+                        <a href="{% url 'blogdetails' blog.id %}" class="read-more">Edit Draft →</a>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-state-icon">📄</div>
+                    <p>No drafts. All your posts are published!</p>
+                </div>
+            {% endif %}
         </div>
     </div>
-    {% endfor %}
 
     <script>
         // Tab functionality
         const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+
         tabs.forEach(tab => {
             tab.addEventListener('click', function() {
+                // Remove active class from all tabs and contents
                 tabs.forEach(t => t.classList.remove('active'));
-                this.classList.add('active');
-            });
-        });
+                tabContents.forEach(content => content.classList.remove('active'));
 
-        // Like button functionality
-        const actionBtns = document.querySelectorAll('.action-btn');
-        actionBtns.forEach(btn => {
-            btn.addEventListener('click', function() {
-                if (this.innerHTML.includes('❤️')) {
-                    this.classList.toggle('liked');
-                    const count = this.querySelector('span:last-child');
-                    const currentCount = parseInt(count.textContent);
-                    count.textContent = this.classList.contains('liked') ? currentCount + 1 : currentCount - 1;
-                }
+                // Add active class to clicked tab
+                this.classList.add('active');
+
+                // Show corresponding content
+                const tabId = this.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
             });
         });
     </script>

@@ -126,17 +126,41 @@ def profile(request, id):
         return redirect('login')
 
     try:
-        current_user = User.objects.filter(username=username)
+        current_user = User.objects.get(username=username)
     except User.DoesNotExist:
         return redirect('login')
 
-
     profile_user = get_object_or_404(User, id=id)
-    blog=Blog.objects.filter(id=id)
 
-    return render(request, "profile.html", {'user': current_user, 'profile_user': profile_user ,'blog':blog})
+    # Get all blogs by this user
+    my_blogs = Blog.objects.filter(author=profile_user).order_by('-created_at')
 
+    # Get blogs liked by this user - FIXED
+    liked_blogs = profile_user.liked_blogs.all().order_by('-created_at')
 
+    # If the above doesn't work, try this alternative:
+    # liked_blogs = Blog.objects.filter(likes__id=profile_user.id).order_by('-created_at')
+
+    # Get draft blogs
+    draft_blogs = []
+
+    # Calculate stats
+    total_posts = my_blogs.count()
+    total_likes = sum(blog.likes.count() for blog in my_blogs)
+    total_comments = Comment.objects.filter(blog__author=profile_user).count()
+
+    context = {
+        'current_user': current_user,
+        'profile_user': profile_user,
+        'my_blogs': my_blogs,
+        'liked_blogs': liked_blogs,
+        'draft_blogs': draft_blogs,
+        'total_posts': total_posts,
+        'total_likes': total_likes,
+        'total_comments': total_comments,
+    }
+
+    return render(request, "profile.html", context)
 def like(request, id):
 
     username = request.session.get('user')
